@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bíblias Sagradas</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f6f8;
+}
+
+/* HEADER */
+header {
+    background: linear-gradient(90deg,#1e293b,#334155);
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+/* ANIMAÇÃO */
+.hidden {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: 0.6s;
+}
+.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* PRODUTOS */
+.container {
+    padding: 30px;
+}
+.produtos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+    gap: 20px;
+}
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.card img {
+    width: 100%;
+    border-radius: 10px;
+}
+.preco {
+    color: #16a34a;
+    font-weight: bold;
+}
+button {
+    background: #1e293b;
+    color: white;
+    border: none;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* CARRINHO */
+.carrinho {
+    position: fixed;
+    right: 20px;
+    top: 20px;
+    background: #16a34a;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 50px;
+    cursor: pointer;
+}
+.modal {
+    display: none;
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(0,0,0,0.6);
+}
+.modal-content {
+    background: white;
+    margin: 10% auto;
+    padding: 20px;
+    width: 300px;
+    border-radius: 10px;
+}
+
+/* BOTÃO WHATS */
+.whats {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #25D366;
+    color: white;
+    padding: 15px;
+    border-radius: 50%;
+    font-size: 20px;
+    text-decoration: none;
+}
+
+/* HISTÓRIA */
+.historia {
+    background: white;
+    padding: 30px;
+    margin-top: 30px;
+    border-radius: 12px;
+}
+
+</style>
+
+</head>
+<body>
+
+<header>
+    <h1>Bíblias Sagradas</h1>
+    <p>Palavra viva que transforma vidas</p>
+</header>
+
+<div class="carrinho" onclick="abrirCarrinho()">
+🛒 <span id="qtd">0</span>
+</div>
+
+<div class="container">
+
+<h2 class="hidden">Nossas Bíblias</h2>
+
+<div class="produtos">
+
+<div class="card hidden">
+<img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f">
+<h3>Bíblia Luxo Capa Dura</h3>
+<p class="preco">R$ 89,90</p>
+<button onclick="addCarrinho('Bíblia Luxo',89.9)">Adicionar</button>
+<button onclick="comprar()">Tenho interesse</button>
+</div>
+
+<div class="card hidden">
+<img src="https://images.unsplash.com/photo-1519681393784-d120267933ba">
+<h3>Bíblia Letra Grande</h3>
+<p class="preco">R$ 69,90</p>
+<button onclick="addCarrinho('Letra Grande',69.9)">Adicionar</button>
+<button onclick="comprar()">Tenho interesse</button>
+</div>
+
+<div class="card hidden">
+<img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f">
+<h3>Bíblia de Estudo</h3>
+<p class="preco">R$ 129,90</p>
+<button onclick="addCarrinho('Estudo',129.9)">Adicionar</button>
+<button onclick="comprar()">Tenho interesse</button>
+</div>
+
+</div>
+
+<div class="historia hidden">
+<h2>Nossa História</h2>
+<p>
+Tudo começou com um desejo simples: levar a Palavra de Deus a mais pessoas.  
+No início, eram poucas vendas, mas muita fé.  
+Cada Bíblia entregue era mais do que um produto — era uma semente plantada.  
+
+Hoje, seguimos com o mesmo propósito: espalhar luz, esperança e verdade.  
+E cremos que cada cliente que chega aqui não é por acaso…  
+é Deus conectando caminhos.
+</p>
+</div>
+
+</div>
+
+<!-- MODAL CARRINHO -->
+<div class="modal" id="modal">
+<div class="modal-content">
+<h3>Seu Carrinho</h3>
+<ul id="lista"></ul>
+
+<p>Total: R$ <span id="total">0</span></p>
+
+<h4>Calcular Frete</h4>
+<input type="text" id="cep" placeholder="Digite seu CEP">
+<button onclick="calcularFrete()">Calcular</button>
+<p id="frete"></p>
+
+<button onclick="fecharCarrinho()">Fechar</button>
+</div>
+</div>
+
+<a class="whats" href="https://wa.me/5567993319015" target="_blank">💬</a>
+
+<script>
+
+// ANIMAÇÃO
+const elements = document.querySelectorAll('.hidden');
+window.addEventListener('scroll', ()=>{
+    elements.forEach(el=>{
+        const pos = el.getBoundingClientRect().top;
+        if(pos < window.innerHeight - 50){
+            el.classList.add('show');
+        }
+    });
+});
+
+// CARRINHO
+let carrinho = [];
+let total = 0;
+
+function addCarrinho(nome,preco){
+    carrinho.push(nome);
+    total += preco;
+    document.getElementById('qtd').innerText = carrinho.length;
+    atualizar();
+}
+
+function atualizar(){
+    let lista = document.getElementById('lista');
+    lista.innerHTML = "";
+    carrinho.forEach(item=>{
+        lista.innerHTML += "<li>"+item+"</li>";
+    });
+    document.getElementById('total').innerText = total.toFixed(2);
+}
+
+function abrirCarrinho(){
+    document.getElementById('modal').style.display = 'block';
+}
+function fecharCarrinho(){
+    document.getElementById('modal').style.display = 'none';
+}
+
+// FRETE SIMPLES
+function calcularFrete(){
+    let cep = document.getElementById('cep').value;
+    if(cep.length < 8){
+        document.getElementById('frete').innerText = "CEP inválido";
+        return;
+    }
+    let valor = 15 + Math.random()*10;
+    document.getElementById('frete').innerText = "Frete: R$ "+valor.toFixed(2);
+}
+
+// WHATS
+function comprar(){
+    window.open("https://wa.me/5567993319015?text=Olá,%20tenho%20interesse%20em%20uma%20bíblia","_blank");
+}
+
+</script>
+
+</body>
+</html>
